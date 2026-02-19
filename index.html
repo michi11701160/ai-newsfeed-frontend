@@ -1,0 +1,1452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Pulse – Live News & Learning</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg: #0A0A0F;
+  --surface: #12121A;
+  --surface2: #1A1A26;
+  --primary: #6C63FF;
+  --secondary: #00D4AA;
+  --accent: #FF6B9D;
+  --text-primary: #F0F0F5;
+  --text-secondary: #A5A5B8;
+  --border: #2A2A35;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text-primary);
+  overflow-x: hidden;
+}
+
+.header {
+  position: sticky;
+  top: 0;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  z-index: 100;
+}
+
+.header-top {
+  padding: 14px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.logo {
+  font-size: 22px;
+  font-weight: 700;
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.last-updated {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.live-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  background: var(--secondary);
+  border-radius: 50%;
+  margin-right: 6px;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+.btn {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+  padding: 12px 16px;
+  min-height: 44px;
+  border-radius: 8px;
+  font-size: 13px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.2s;
+}
+
+.btn:hover { background: var(--primary); border-color: var(--primary); }
+.btn:focus { 
+  outline: 2px solid var(--primary); 
+  outline-offset: 2px; 
+}
+.btn:focus:not(:focus-visible) { outline: none; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn.spinning span:first-child { display: inline-block; animation: spin 1s linear infinite; }
+
+@keyframes spin { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+
+.nav {
+  display: flex;
+  padding: 0 20px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.nav::-webkit-scrollbar { display: none; }
+
+.nav-item {
+  padding: 12px 18px;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  color: var(--text-secondary);
+  font-weight: 500;
+  white-space: nowrap;
+  transition: all 0.2s;
+  font-size: 14px;
+}
+
+.nav-item:hover { color: var(--text-primary); }
+.nav-item.active { color: var(--primary); border-bottom-color: var(--primary); }
+
+.nav-item .badge {
+  background: var(--primary);
+  color: white;
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 10px;
+  margin-left: 6px;
+}
+
+.search-bar {
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.search-input {
+  flex: 1;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.search-input:focus { outline: none; border-color: var(--primary); }
+.search-input::placeholder { color: var(--text-secondary); }
+
+.filters {
+  display: flex;
+  gap: 8px;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.filters::-webkit-scrollbar { display: none; }
+
+.filter-chip {
+  padding: 6px 12px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  font-size: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s;
+}
+
+.filter-chip:hover { border-color: var(--primary); }
+.filter-chip:focus {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+.filter-chip.active { background: var(--primary); border-color: var(--primary); color: white; }
+
+.container { max-width: 900px; margin: 0 auto; padding: 20px; }
+
+.view { display: none; }
+.view.active { display: block; }
+
+/* Cards */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 22px;
+  margin-bottom: 16px;
+  transition: all 0.2s;
+  position: relative;
+}
+
+.card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(108, 99, 255, 0.12);
+}
+
+.card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 14px;
+  gap: 12px;
+}
+
+.card-meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+.category-badge {
+  padding: 4px 10px;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+
+.badge-news { background: rgba(108,99,255,0.2); color: var(--primary); }
+.badge-tip { background: rgba(0,212,170,0.2); color: var(--secondary); }
+.badge-deep { background: rgba(255,107,157,0.2); color: var(--accent); }
+
+.source-badge {
+  font-size: 11px;
+  color: var(--text-secondary);
+  background: var(--surface2);
+  padding: 4px 10px;
+  border-radius: 5px;
+}
+
+.timestamp { font-size: 12px; color: var(--text-secondary); }
+
+.bookmark-btn {
+  background: transparent;
+  border: none;
+  font-size: 18px;
+  cursor: pointer;
+  transition: transform 0.2s;
+  flex-shrink: 0;
+  padding: 2px;
+  min-width: 44px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.bookmark-btn:hover { transform: scale(1.2); }
+.bookmark-btn:focus {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.card-title {
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 12px;
+  line-height: 1.3;
+}
+
+.card-content {
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--text-secondary);
+  margin-bottom: 14px;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+.card-content h3 {
+  color: var(--text-primary);
+  font-size: 16px;
+  margin: 16px 0 8px;
+}
+
+.card-content ul { margin-left: 18px; margin-bottom: 10px; }
+.card-content li { margin-bottom: 6px; }
+.card-content strong { color: var(--text-primary); }
+.card-content code {
+  background: var(--surface2);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-family: 'Monaco', monospace;
+  font-size: 12px;
+}
+
+.card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.source-link {
+  color: var(--primary);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  word-break: break-all;
+}
+
+.source-link:hover { text-decoration: underline; }
+
+/* Read More */
+.card-preview { position: relative; }
+.card-preview.collapsed .card-content {
+  max-height: 120px;
+  overflow: hidden;
+}
+.card-preview.collapsed::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 60px;
+  background: linear-gradient(transparent, var(--surface));
+  pointer-events: none;
+}
+.read-more-btn {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--primary);
+  padding: 6px 14px;
+  border-radius: 6px;
+  font-size: 13px;
+  cursor: pointer;
+  margin-top: 10px;
+  transition: all 0.2s;
+}
+.read-more-btn:hover { background: var(--primary); color: white; border-color: var(--primary); }
+
+/* Reading time */
+.reading-time {
+  font-size: 11px;
+  color: var(--text-secondary);
+  background: var(--surface2);
+  padding: 3px 8px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Skeleton Loading */
+.skeleton {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 22px;
+  margin-bottom: 16px;
+}
+
+.skeleton-line {
+  background: linear-gradient(90deg, var(--surface2) 25%, var(--border) 50%, var(--surface2) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+  border-radius: 4px;
+  margin-bottom: 10px;
+}
+
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* Flashcards */
+.flashcard-controls {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.flashcard-progress {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-left: auto;
+}
+
+.flashcard-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+.flashcard {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  height: 220px;
+  cursor: pointer;
+  perspective: 1000px;
+  position: relative;
+}
+
+.flashcard-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.6s;
+  transform-style: preserve-3d;
+}
+
+.flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+
+.flashcard-front, .flashcard-back {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  border-radius: 12px;
+  text-align: center;
+}
+
+.flashcard-front { background: var(--surface2); }
+.flashcard-back {
+  background: linear-gradient(135deg, rgba(108,99,255,0.3), rgba(0,212,170,0.3));
+  transform: rotateY(180deg);
+  border: 1px solid var(--primary);
+}
+
+.fc-type {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  font-size: 10px;
+  padding: 3px 8px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 4px;
+  font-weight: 600;
+}
+
+.fc-source, .fc-hint {
+  position: absolute;
+  bottom: 10px;
+  font-size: 10px;
+  color: var(--text-secondary);
+}
+.fc-source { right: 10px; }
+.fc-hint   { left: 10px; }
+
+.fc-question { font-size: 15px; font-weight: 600; line-height: 1.4; }
+.fc-answer { font-size: 13px; line-height: 1.6; color: var(--text-primary); }
+
+/* Empty & Error States */
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--text-secondary);
+}
+
+.empty-icon { font-size: 48px; margin-bottom: 16px; }
+
+.error-banner {
+  background: rgba(255,107,157,0.1);
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  padding: 14px 18px;
+  margin-bottom: 16px;
+  font-size: 13px;
+  color: var(--accent);
+}
+
+@media (max-width: 768px) {
+  .container { padding: 12px; }
+  .card { padding: 16px; }
+  .card-title { font-size: 17px; }
+  .flashcard-grid { grid-template-columns: 1fr; }
+  .last-updated { display: none; }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <div class="logo">⚡ AI Pulse</div>
+    <div class="header-right">
+      <span class="last-updated" id="lastUpdated">—</span>
+      <button class="btn" id="refreshBtn" onclick="refreshAll()" aria-label="Refresh news feed">
+        <span aria-hidden="true">🔄</span>
+        <span>Refresh</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="nav">
+    <div class="nav-item active" data-view="feed">📰 Feed <span class="badge" id="feed-badge">0</span></div>
+    <div class="nav-item" data-view="flashcards">🎴 Flashcards</div>
+    <div class="nav-item" data-view="saved">⭐ Saved <span class="badge" id="saved-badge" style="display:none">0</span></div>
+  </div>
+
+  <div class="search-bar">
+    <input type="text" class="search-input" id="searchInput" placeholder="🔍  Search...">
+    <div class="filters" id="filters"></div>
+  </div>
+</div>
+
+<div class="container">
+  <div class="view active" id="feed-view">
+    <div id="feed-content"></div>
+  </div>
+
+  <div class="view" id="flashcards-view">
+    <div class="flashcard-controls">
+      <button class="btn" onclick="shuffleFlashcards()">🔀 Shuffle</button>
+      <button class="btn" onclick="resetFlashcards()">↺ Reset all</button>
+      <span class="flashcard-progress" id="fc-progress"></span>
+    </div>
+    <div class="flashcard-grid" id="flashcards-content"></div>
+  </div>
+
+  <div class="view" id="saved-view">
+    <div id="saved-content"></div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════
+// RSS FEED SOURCES
+// ══════════════════════════════════════════════
+// [id, name, url, icon, type]
+const RSS_SOURCES = [
+  {id:'openai',     name:'OpenAI Blog',       url:'https://openai.com/news/rss',                                          icon:'🤖', type:'news'},
+  {id:'anthropic',  name:'Anthropic',         url:'https://www.anthropic.com/rss',                                        icon:'🧠', type:'news'},
+  {id:'googleblog', name:'Google AI',         url:'https://blog.google/technology/ai/rss',                                icon:'🔍', type:'news'},
+  {id:'huggingface',name:'Hugging Face',      url:'https://huggingface.co/blog/feed.xml',                                 icon:'🤗', type:'deep'},
+  {id:'deepmind',   name:'DeepMind',          url:'https://www.deepmind.com/blog/rss',                                    icon:'💎', type:'news'},
+  {id:'mit',        name:'MIT Tech Review',   url:'https://www.technologyreview.com/topic/artificial-intelligence/feed',  icon:'🎓', type:'news'},
+  {id:'venturebeat',name:'VentureBeat AI',    url:'https://venturebeat.com/category/ai/feed/',                            icon:'📈', type:'news'},
+  {id:'thegradient',name:'The Gradient',      url:'https://thegradient.pub/rss/',                                         icon:'📐', type:'deep'},
+  {id:'wired',      name:'Wired AI',          url:'https://www.wired.com/feed/tag/ai/latest/rss',                         icon:'⚡', type:'news'},
+  {id:'arxiv',      name:'ArXiv AI',          url:'https://rss.arxiv.org/rss/cs.AI',                                      icon:'📄', type:'deep'},
+];
+
+// CORS Proxy (free, no auth needed)
+const CORS_PROXY = 'https://api.allorigins.win/get?url=';
+
+// ══════════════════════════════════════════════
+// CONFIGURATION: AI CONTENT GENERATION
+// ══════════════════════════════════════════════
+// IMPORTANT: Choose ONE of these options:
+
+// OPTION 1: DISABLED - No API key, uses fallback content only
+// const AI_GENERATION_ENABLED = false;
+// const ANTHROPIC_API_KEY = '';
+// const AI_BACKEND_URL = '';
+
+// OPTION 2: Direct API (INSECURE - API key visible in source code!)
+// const AI_GENERATION_ENABLED = true;
+// const ANTHROPIC_API_KEY = 'sk-ant-...'; // Your key here (NOT RECOMMENDED)
+// const AI_BACKEND_URL = '';
+
+// OPTION 3: Backend Proxy (RECOMMENDED - ACTIVE)
+const AI_GENERATION_ENABLED = true;
+const ANTHROPIC_API_KEY = ''; // Not needed with backend
+const AI_BACKEND_URL = 'https://ai-newsfeed-proxy.onrender.com/api/generate'; // Local dev
+// const AI_BACKEND_URL = 'https://your-app.railway.app/api/generate'; // Production
+
+// ══════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════
+const state = {
+  currentView: 'feed',
+  searchQuery: '',
+  activeFilter: 'all',
+  bookmarked: [],
+  liveArticles: [],
+  deepDiveArticles: [],
+  flashcards: [],
+  flippedCards: new Set(),
+  learnedCards: new Set(),
+  expandedCards: new Set(),
+  aiContent: { articles: [], flashcards: [], lastGenerated: '' }
+};
+
+function loadState() {
+  try {
+    const bookmarks = JSON.parse(localStorage.getItem('ap_bookmarks') || '[]');
+    state.bookmarked = Array.isArray(bookmarks) ? bookmarks : [];
+    
+    const aiData = JSON.parse(localStorage.getItem('ap_ai_content')|| '{"articles":[],"flashcards":[],"lastGenerated":""}');
+    state.aiContent = {
+      articles: Array.isArray(aiData.articles) ? aiData.articles : [],
+      flashcards: Array.isArray(aiData.flashcards) ? aiData.flashcards : [],
+      lastGenerated: aiData.lastGenerated || ''
+    };
+  } catch(e) { 
+    console.warn('Failed to load state:', {name: e?.name, message: e?.message});
+    state.bookmarked = [];
+    state.aiContent = {articles:[], flashcards:[], lastGenerated:''};
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem('ap_bookmarks',  JSON.stringify(state.bookmarked));
+    localStorage.setItem('ap_ai_content', JSON.stringify(state.aiContent));
+  } catch(e) {
+    if (e.name === 'QuotaExceededError') {
+      console.warn('Storage quota exceeded, clearing old AI content');
+      // Keep only last 7 days instead of 30
+      if (state.aiContent?.articles) {
+        state.aiContent.articles = state.aiContent.articles.slice(-21); // 3/day × 7 days
+        state.aiContent.flashcards = state.aiContent.flashcards.slice(-14); // 2/day × 7 days
+        try {
+          localStorage.setItem('ap_ai_content', JSON.stringify(state.aiContent));
+        } catch(e2) {
+          console.error('Failed to save even after cleanup:', {name: e2?.name, message: e2?.message});
+        }
+      }
+    } else {
+      console.error('Failed to save state:', {name: e?.name, message: e?.message});
+    }
+  }
+}
+
+// ══════════════════════════════════════════════
+// DAILY AI CONTENT GENERATOR
+// ══════════════════════════════════════════════
+function todayStr() {
+  return new Date().toISOString().slice(0, 10); // "2026-02-17"
+}
+
+function currentPeriod() {
+  const hour = new Date().getHours();
+  return hour < 12 ? 'morning' : 'evening'; // morning: 00:00-11:59, evening: 12:00-23:59
+}
+
+function showDailyBanner(msg, isError) {
+  // Remove old banner if exists to prevent memory leak
+  const oldBanner = document.getElementById('daily-banner');
+  if (oldBanner) oldBanner.remove();
+  
+  const banner = document.createElement('div');
+  banner.id = 'daily-banner';
+  banner.style.cssText = `
+    position:fixed; bottom:20px; right:20px; z-index:999;
+    background:${isError ? 'rgba(255,107,157,0.15)' : 'rgba(0,212,170,0.15)'};
+    border:1px solid ${isError ? 'var(--accent)' : 'var(--secondary)'};
+    color:${isError ? 'var(--accent)' : 'var(--secondary)'};
+    padding:12px 18px; border-radius:10px; font-size:13px;
+    max-width:280px; line-height:1.5;
+    animation: fadeIn 0.3s ease;
+  `;
+  banner.textContent = msg;
+  document.body.appendChild(banner);
+  
+  setTimeout(() => banner.remove(), 5000);
+}
+
+async function generateDailyContent() {
+  // Check if AI generation is enabled
+  if (!AI_GENERATION_ENABLED) {
+    return; // Use fallback content only
+  }
+  
+  // Fix #12: Validate backend URL is configured
+  if (!AI_BACKEND_URL || AI_BACKEND_URL.trim().length === 0) {
+    console.error('AI_BACKEND_URL not configured');
+    showDailyBanner('⚠️ Backend URL not configured.', true);
+    return;
+  }
+  
+  const today = todayStr();
+  const period = currentPeriod();
+  const key = `${today}-${period}`;
+  
+  // Check if already generated for this period today
+  if (state.aiContent.lastGenerated === key) return;
+
+  showDailyBanner('🤖 Generating daily content...', false);
+
+  const prompt = `Generate AI news content as JSON. Reply ONLY with the JSON object, no text around it.
+
+{"articles":[{"title":"...","type":"news","content":"50-80 words in English","source":"...","sourceUrl":"https://...","sourceIcon":"🤖"},{"title":"...","type":"tip","content":"50-80 words in English","source":"...","sourceUrl":"https://...","sourceIcon":"💡"},{"title":"...","type":"news","content":"50-80 words in English","source":"...","sourceUrl":"https://...","sourceIcon":"🔬"}],"flashcards":[{"question":"...","answer":"1-2 sentences","type":"Concept","source":"..."},{"question":"...","answer":"1-2 sentences","type":"Technique","source":"..."}]}
+
+Date: ${today}. Topics: current AI models, techniques, tools 2025/2026. No repetitions of GPT-4o, Llama 4, Gemini 2.0 Flash, Claude 4.5, Mistral Large 2.`;
+
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 30000); // 30s timeout
+
+  try {
+    const resp = await fetch(AI_BACKEND_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        prompt: prompt,
+        model: 'claude-haiku-4-5-20251001',
+        max_tokens: 1500
+      }),
+      signal: controller.signal
+    });
+
+    clearTimeout(timeoutId);
+
+    if (!resp.ok) {
+      const errorData = await resp.json().catch(() => ({ error: { message: resp.statusText } }));
+      throw new Error(errorData.error?.message || `API error: ${resp.status}`);
+    }
+
+    const data = await resp.json();
+
+    // Check if output was cut off
+    if (data.stop_reason === 'max_tokens') {
+      throw new Error('Response truncated (max_tokens reached)');
+    }
+
+    const raw = data.content?.map(b => b.text || '').join('') || '';
+
+    // Extract JSON robustly — find first { and last }
+    const start = raw.indexOf('{');
+    const end   = raw.lastIndexOf('}');
+    if (start === -1 || end === -1) throw new Error('No JSON object found in response');
+    const clean = raw.slice(start, end + 1);
+
+    const parsed = JSON.parse(clean);
+
+    // Validate structure
+    if (!Array.isArray(parsed.articles) || !Array.isArray(parsed.flashcards)) {
+      throw new Error('Invalid structure: missing articles or flashcards array');
+    }
+    if (parsed.articles.length === 0) throw new Error('No articles generated');
+
+    // Build article objects — sanitize all AI-generated content
+    const newArticles = parsed.articles.map((a, i) => mkArticle(
+      `ai_${today}_${i}`,
+      ['news','tip','deep'].includes(a.type) ? a.type : 'news',
+      String(a.title || '').substring(0, 200),
+      sanitizeHTML(String(a.content || '')),
+      'Today',
+      String(a.source || 'AI Generated').substring(0, 100),
+      sanitizeURL(a.sourceUrl || '#'),
+      String(a.sourceIcon || '🤖').substring(0, 4)
+    ));
+
+    // Build flashcard objects — sanitize AI output
+    const newFlashcards = parsed.flashcards.map((f, i) => mkFC(
+      `ai_fc_${today}_${i}`,
+      String(f.question || '').substring(0, 300).replace(/</g,'&lt;'),
+      String(f.answer   || '').substring(0, 500).replace(/</g,'&lt;'),
+      String(f.type     || 'Concept').substring(0, 50).replace(/</g,'&lt;'),
+      String(f.source   || '').substring(0, 100).replace(/</g,'&lt;')
+    ));
+
+    // Guard: keep max 30 days of AI articles to prevent localStorage overflow
+    const MAX_AI_ARTICLES = 90;  // 3/day × 30 days
+    const MAX_AI_FC       = 60;  // 2/day × 30 days
+    const prevArticles   = (state.aiContent.articles   || []).slice(-MAX_AI_ARTICLES);
+    const prevFlashcards = (state.aiContent.flashcards || []).slice(-MAX_AI_FC);
+
+    // Save to persistent state
+    state.aiContent = {
+      articles:   [...prevArticles,   ...newArticles],
+      flashcards: [...prevFlashcards, ...newFlashcards],
+      lastGenerated: key
+    };
+    saveState();
+
+    // Inject into app
+    state.liveArticles = [...newArticles, ...state.liveArticles];
+    state.flashcards   = [...newFlashcards, ...state.flashcards];
+
+    renderCurrentView();
+    updateBadges();
+    showDailyBanner(`✅ ${newArticles.length} new articles + ${newFlashcards.length} flashcards added!`, false);
+
+  } catch(e) {
+    clearTimeout(timeoutId);
+    if (e.name === 'AbortError') {
+      showDailyBanner('⚠️ Request timeout. Please check your connection.', true);
+    } else {
+      showDailyBanner('⚠️ Unable to generate daily content. Please try again later.', true);
+    }
+    // Console logging removed to prevent DataCloneError in some browsers
+  }
+}
+
+function loadPersistedAiContent() {
+  // Re-inject previously generated AI content into current session
+  if (state.aiContent?.articles?.length) {
+    state.liveArticles  = [...state.aiContent.articles,   ...state.liveArticles];
+  }
+  if (state.aiContent?.flashcards?.length) {
+    state.flashcards = [...state.aiContent.flashcards, ...state.flashcards];
+  }
+}
+
+// ══════════════════════════════════════════════
+// RSS FETCHING & PARSING
+// ══════════════════════════════════════════════
+// Safe base64 encoding for Unicode (prevents btoa crashes on emoji/Chinese/Arabic)
+function safeBase64(str) {
+  try {
+    return btoa(encodeURIComponent(str).replace(/%([0-9A-F]{2})/g,
+      (match, p1) => String.fromCharCode('0x' + p1)));
+  } catch(e) {
+    return btoa(str.replace(/[^\x00-\x7F]/g, '')); // Strip non-ASCII as fallback
+  }
+}
+
+async function fetchRSS(source) {
+  const proxyUrl = `${CORS_PROXY}${encodeURIComponent(source.url)}`;
+  const resp = await fetch(proxyUrl);
+  if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+  const data = await resp.json();
+  return parseRSS(data.contents, source);
+}
+
+function parseRSS(xmlString, source) {
+  try {
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(xmlString, 'application/xml');
+    
+    // Check for parsing errors
+    const parserError = doc.querySelector('parsererror');
+    if (parserError) {
+      console.warn(`XML parse error for ${source.name}:`, parserError.textContent);
+      return [];
+    }
+    
+    const items = doc.querySelectorAll('item, entry');
+    const results = [];
+    
+    // Reuse single div for HTML stripping (optimization)
+    const stripDiv = document.createElement('div');
+
+  items.forEach((item, i) => {
+    if (i >= 100) return; // max 100 per source
+
+    const title = item.querySelector('title')?.textContent?.trim() || '';
+    const link = item.querySelector('link')?.textContent?.trim()
+      || item.querySelector('link')?.getAttribute('href') || '#';
+    const pubDate = item.querySelector('pubDate, published, updated')?.textContent?.trim() || '';
+    const description = item.querySelector('description, summary, content')?.textContent?.trim() || '';
+
+    if (!title) return;
+
+    // Strip HTML from description (reuse div)
+    stripDiv.innerHTML = description;
+    const cleanDesc = stripDiv.textContent?.trim() || '';
+
+    // Format date
+    let timeAgo = '';
+    if (pubDate) {
+      const date = new Date(pubDate);
+      if (!isNaN(date.getTime())) {  // Validate date is valid
+        const diff = (Date.now() - date.getTime()) / 1000;
+        if (diff < 3600) timeAgo = `${Math.floor(diff/60)}m`;
+        else if (diff < 86400) timeAgo = `${Math.floor(diff/3600)}h`;
+        else if (diff < 604800) timeAgo = `${Math.floor(diff/86400)}d`;
+        else timeAgo = `${Math.floor(diff/604800)}w`;
+      }
+    }
+
+    results.push({
+      id: `${source.id}_${safeBase64(title).substring(0, 20)}`,
+      type: source.type || 'news',
+      title,
+      content: cleanDesc.substring(0, 600) + (cleanDesc.length > 600 ? '...' : ''),
+      timestamp: timeAgo || 'Today',
+      source: source.name,
+      sourceUrl: link,
+      sourceIcon: source.icon,
+      isLive: true
+    });
+  });
+
+  return results;
+  } catch(e) {
+    console.error(`Failed to parse RSS from ${source.name}:`, {name: e?.name, message: e?.message});
+    return [];
+  }
+}
+
+// ══════════════════════════════════════════════
+// FALLBACK CONTENT — compact factory pattern
+// [type, title, content, timestamp, source, sourceUrl, icon]
+// ══════════════════════════════════════════════
+function mkArticle(id, type, title, content, ts, src, url, icon) {
+  return { id, type, title, content, timestamp: ts, source: src, sourceUrl: url, sourceIcon: icon, isLive: false };
+}
+function mkFC(id, q, a, type, src) {
+  return { id, question: q, answer: a, type, source: src };
+}
+
+const fallbackArticles = [
+  mkArticle('fb1','news','GPT-4o: OpenAI Multimodal Flagship','GPT-4o supports text, images and audio natively in one model. Real-time audio processing with natural speech prosody is particularly impressive – responses in under 300ms. The model is twice as fast as GPT-4 Turbo at the same price.','1d','OpenAI Blog','https://openai.com/blog','🤖'),
+  mkArticle('fb2','tip','Chain-of-Thought Prompting: +40% Better Reasoning','Simplest improvement for complex tasks: Add "Let\'s think step by step" to your prompt. Studies show up to 40% better results on math and logic. Even more effective: specify explicit reasoning steps.','2d','Anthropic','https://docs.anthropic.com','💡'),
+  mkArticle('fb3','news','Gemini 2.0 Flash: Sub-Second Latency','Google\'s Gemini 2.0 Flash sets new speed benchmarks: under 100ms latency, native audio/video processing, 50% cheaper than 1.5 Pro. The 1M-token context window remains.','3d','Google AI','https://blog.google/technology/ai/','🔍'),
+  mkArticle('fb4','tip','Model Routing: 80% Cost Savings','Use small models (Haiku, GPT-4o-mini) for 60-70% of requests. Medium models (Sonnet, GPT-4o) for complex tasks. Large models (Opus) only for critical reasoning. Result: 70-80% lower costs.','3d','OpenAI','https://cookbook.openai.com','💡'),
+  mkArticle('fb5','news','Llama 4: Open-Source Reaches GPT-4 Level','Llama 4 70B achieves GPT-4-level results in key benchmarks and is fully open-source. Particularly strong: Coding (HumanEval 88%) and reasoning. With GGUF quantization it runs on a MacBook Pro.','4d','Meta AI','https://ai.meta.com/blog/','🦙'),
+  mkArticle('fb6','tip','System Prompts: 5 Building Blocks','<strong>1. Role</strong> – <strong>2. Context</strong> – <strong>3. Format</strong> – <strong>4. Boundaries</strong> – <strong>5. Tone</strong>. This structure improves consistency by 60%.','5d','Anthropic','https://docs.anthropic.com','💡'),
+  mkArticle('fb7','news','Claude 4.5 Sonnet: New SOTA','Anthropic\'s Claude 4.5 Sonnet: 92% HumanEval, 85% SWE-bench, SOTA GPQA Diamond. 200K context, stable Computer Use. Available via API and claude.ai.','6d','Anthropic','https://www.anthropic.com/news','🧠'),
+  mkArticle('fb8','tip','RAG: 4 Common Mistakes','<strong>1.</strong> Wrong chunk size <strong>2.</strong> Poor embedding model <strong>3.</strong> No reranking <strong>4.</strong> No metadata. Optimal: 512-1024 tokens with 20% overlap.','7d','Pinecone','https://www.pinecone.io/learn/','💡'),
+  mkArticle('fb9','news','Mistral Large 2: Europe\'s Strongest','123B parameters, 128K context, native function calling. Beats GPT-4 Turbo in coding. GDPR compliant. Price: $3/$9 per 1M tokens.','8d','Mistral AI','https://mistral.ai/news/','📐'),
+  mkArticle('fb10','tip','Prompt Caching: 90% Savings','Claude: up to 90% discount on cached tokens. GPT-4o: 50%. Ideal for long system prompts, document analysis. ROI starts at ~1000 requests/day.','9d','Anthropic','https://docs.anthropic.com','💡'),
+  mkArticle('fb11','news','AI Agents 2026: Production Ready','Key: improved tool use, longer context windows, stable reasoning. Anthropic Computer Use, OpenAI Operator, Google Jarvis can handle data entry, research, code reviews.','10d','VentureBeat','https://venturebeat.com/ai/','📈'),
+  mkArticle('fb12','tip','Embeddings for Semantic Search','Split text (500 tokens) → Generate embeddings → Store in vector DB → Search: embed query + cosine similarity → Pass to LLM. Cost: <$10/month for 100K docs.','11d','Wired AI','https://www.wired.com/ai/','⚡'),
+  mkArticle('fb13','news','OpenAI o3: Strongest Reasoning','Surpasses humans: math (96.7%), programming (2727 ELO), science (87.7%). Thinks longer on harder tasks. Downside: 10-100x more expensive than GPT-4o.','3d','OpenAI','https://openai.com/blog','🤖'),
+  mkArticle('fb14','tip','Optimize Context Windows','<strong>1.</strong> Important first <strong>2.</strong> Compress old parts <strong>3.</strong> Filter relevant <strong>4.</strong> Use XML tags <strong>5.</strong> Test with "Needle in Haystack".','4d','Anthropic','https://docs.anthropic.com','💡'),
+  mkArticle('fb15','news','Microsoft Copilot+ PCs: On-Device AI','AI accelerators (NPUs) in all new PCs. Local inference: live transcription, real-time translation, Recall. Snapdragon X Elite: 45 TOPS for 7B models.','5d','MIT Tech','https://www.technologyreview.com/ai/','🎓'),
+  mkArticle('fb16','tip','Structured Outputs for JSON','Guaranteed valid JSON instead of hoping. OpenAI: <code>response_format</code>. Claude: XML tags. Benefits: no regex, no parsing errors, type-safe.','5d','OpenAI','https://cookbook.openai.com','💡'),
+  mkArticle('fb17','news','Apple Intelligence: On-Device','3B model on iPhone chip. All sensitive tasks (Mail, Messages, Photos) processed locally. Complex requests via Private Cloud Compute – fully encrypted.','6d','Wired AI','https://www.wired.com/ai/','⚡'),
+  mkArticle('fb18','tip','AI for Coding: 6 Use Cases','<strong>1.</strong> Code explanation <strong>2.</strong> Unit tests <strong>3.</strong> Refactoring <strong>4.</strong> Debugging <strong>5.</strong> Documentation <strong>6.</strong> Code review. Leaders: Claude Code, Cursor.','7d','GitHub','https://github.blog/ai-ml/','💡'),
+  mkArticle('fb19','news','Runway Gen-4: Consistent Characters','Solves character consistency in AI videos. Same character across scenes. Precise camera control, longer clips (16s), reduced artifacts.','8d','VentureBeat','https://venturebeat.com/ai/','📈'),
+  mkArticle('fb20','tip','Evaluate AI Outputs: 4 Methods','<strong>1.</strong> Human eval <strong>2.</strong> LLM-as-judge <strong>3.</strong> Reference-based (BLEU/ROUGE) <strong>4.</strong> Task-specific metrics.','9d','Anthropic','https://www.anthropic.com/research','🧠'),
+  mkArticle('fb21','news','Perplexity: Answer Engine','Combines web search + LLM + citations. 10M DAU. Google responds with AI Overviews. Competition for future of search.','10d','MIT Tech','https://www.technologyreview.com/ai/','🎓'),
+  mkArticle('fb22','tip','When Agents Help','Worth it: multi-step tasks, external tools needed, error correction, mid-task decisions. NOT worth it: clear, predictable tasks.','11d','Anthropic','https://www.anthropic.com/news','🧠'),
+  mkArticle('fb23','news','Stable Diffusion 4.0: Next Gen','Photorealistic humans, consistent hands, precise text in images. Runs on RTX 3080 real-time. Open license for commercial use.','12d','The Gradient','https://thegradient.pub/','📐'),
+  mkArticle('fb24','tip','Multi-Modal Prompting','Images boost quality for: diagrams, UI, documents, debugging. Best practices: clear questions, specify format, use comparisons, low temp for OCR.','13d','OpenAI','https://cookbook.openai.com','💡'),
+  mkArticle('fb25','news','xAI Grok 3: 100K H100 GPUs','Largest training cluster ever. Strong in math/science. Real-time internet via X. "Less censored". Available for X Premium+.','14d','Wired AI','https://www.wired.com/ai/','⚡'),
+];
+
+const fallbackDeepDive = [
+  mkArticle('dd1','deep','Self-Attention: Heart of LLMs',`Self-attention allows each token to connect to every other token.
+<h3>Formula:</h3><code>Attention(Q,K,V) = softmax(QK^T/√d_k)×V</code>
+<h3>Q,K,V:</h3><ul><li><strong>Q:</strong> What is this token looking for?</li><li><strong>K:</strong> What can I offer?</li><li><strong>V:</strong> What is my content?</li></ul>
+<h3>Multi-Head:</h3>GPT-4 uses 96 parallel heads – each learns different relationships.
+<h3>Scaling:</h3>O(n²) complexity: 2x context = 4x compute.`,'2d','Vaswani et al.','https://arxiv.org/abs/1706.03762','🔬'),
+  mkArticle('dd2','deep','RLHF: Teaching AI Human Preferences',`Reinforcement Learning from Human Feedback.
+<h3>3 Phases:</h3><ul><li><strong>SFT:</strong> Supervised fine-tuning</li><li><strong>Reward Model:</strong> Humans rank outputs</li><li><strong>PPO:</strong> RL optimizes for reward</li></ul>
+<h3>Goal:</h3><code>max E[reward(x,y)] − β×KL[π_θ‖π_ref]</code>
+KL term prevents reward hacking.`,'3d','Ouyang et al.','https://arxiv.org/abs/2203.02155','🔬'),
+  mkArticle('dd3','deep','Mixture of Experts (MoE)',`Only K of N experts active per token.
+<h3>Mixtral 8x7B:</h3><ul><li>Total: 47B params</li><li>Active: ~13B (top-2)</li><li>Result: 40B+ performance at 13B cost</li></ul>
+<h3>GPT-4 likely MoE:</h3>Rumors: 8×220B = 1.76T total, ~440B active.`,'5d','Mistral AI','https://arxiv.org/abs/2401.04088','🔬'),
+  mkArticle('dd4','deep','Quantization: 70B on Laptops',`Reduce weights: FP32→INT4 = 87% savings.
+<h3>Levels:</h3><ul><li><strong>FP32:</strong> 4 bytes</li><li><strong>FP16:</strong> 2 bytes</li><li><strong>INT8:</strong> 1 byte</li><li><strong>INT4:</strong> 0.5 bytes</li></ul>
+<h3>Llama 4 70B:</h3>FP16: ~140GB | 4-bit: ~35GB → runs on M3 Max.`,'6d','GPTQ Paper','https://arxiv.org/abs/2210.17323','🔬'),
+  mkArticle('dd5','deep','Context Length: Limits & Solutions',`Why long contexts are hard.
+<h3>Quadratic Problem:</h3>O(n²): 2x context = 4x compute/memory.
+<h3>Solutions:</h3><ul><li><strong>Flash Attention:</strong> 10x faster</li><li><strong>Sliding Window:</strong> Limited view</li><li><strong>Ring Attention:</strong> Multi-GPU</li><li><strong>ALiBi/RoPE:</strong> Better positional encoding</li></ul>
+<h3>Lost in Middle:</h3>LLMs perform worse on middle info.`,'8d','Stanford','https://arxiv.org/abs/2307.03172','🔬'),
+  mkArticle('dd6','deep','Scaling Laws',`How performance scales with resources.
+<h3>3 Dimensions:</h3>Parameters (N), Data (D), Compute (C)
+<h3>Chinchilla Optimal:</h3>20 tokens per parameter. GPT-3 was under-trained.
+<h3>Emergent Abilities:</h3>Sudden capabilities at certain sizes: reasoning, chain-of-thought, in-context learning.`,'9d','DeepMind','https://arxiv.org/abs/2203.15556','🔬'),
+  mkArticle('dd7','deep','Tokenization: How LLMs See Text',`LLMs see numbers, not text.
+<h3>BPE:</h3>Frequent sequences → single tokens. ~50K-100K vocab.
+<h3>Impact:</h3><ul><li>"Hello" = 1 token, "Hallöchen" = 3</li><li>Non-English: 2-3x more tokens</li><li>Math hard: numbers unnaturally split</li></ul>
+German costs ~30% more than English.`,'11d','HuggingFace','https://huggingface.co/docs/tokenizers','🔬'),
+  mkArticle('dd8','deep','Inference Optimization',`Making LLMs faster.
+<h3>KV-Cache:</h3>Cache computed key/value pairs. Essential for multi-turn.
+<h3>Continuous Batching:</h3>Dynamic insertion: 30%→80% GPU utilization.
+<h3>Speculative Decoding:</h3>Draft model + verify: 2-3x speedup.
+<h3>Flash Attention 2:</h3>2x faster than FA1, 9x vs PyTorch.`,'13d','vLLM','https://arxiv.org/abs/2309.06180','🔬'),
+];
+
+const FC_DATA = [
+  ['fc1','What is Temperature?','0=deterministic, 1=creative. Code: 0-0.3, writing: 0.7-1.0. Controls rare token likelihood.','Concept','OpenAI'],
+  ['fc2','How does RAG work?','Query→embedding search→relevant docs→LLM context→answer. Eliminates hallucinations.','Technique','Meta AI'],
+  ['fc3','Fine-Tuning vs Prompting?','Prompting: optimize input. Fine-tuning: adjust weights on own data. FT expensive but better for specialized tasks.','Concept','HuggingFace'],
+  ['fc4','LLM Token Costs?','1 token ≈ 0.75 words. GPT-4o: $5/$15 per 1M. Claude Sonnet: $3/$15. Haiku/mini: 10-20x cheaper.','Cost','OpenAI'],
+  ['fc5','Zero-Shot vs Few-Shot?','Zero: no examples. Few: 2-5 examples. Few-shot typically 20-40% better.','Technique','@karpathy'],
+  ['fc6','Function Calling?','LLM→JSON params→app calls function→result to LLM→answer. Foundation for agents.','Technique','OpenAI'],
+  ['fc7','Prompt Injection?','Attack: user text overrides system prompt. Counter: input sanitization, separation, validation.','Security','Simon Willison'],
+  ['fc8','Local vs API?','Local: privacy, high volume, offline, fine-tuning. API: best quality, no GPU, fast iteration, low volume.','Decision','r/LocalLLaMA'],
+  ['fc9','System vs User Message?','System: role/context/rules from dev. User: current request. Models prioritize system.','Concept','Anthropic'],
+  ['fc10','Embeddings?','Text→number vector (e.g. 1536D). Similar meaning = similar vectors. Use: search, clustering, recommendations.','Technique','Pinecone'],
+  ['fc11','Why Streaming?','Token-by-token vs waiting. Better UX, lower latency, can abort. Via Server-Sent Events.','UX','Vercel AI'],
+  ['fc12','Test Prompts?','Test set with input/output pairs. Vary prompts, measure accuracy. Tools: PromptFoo, LangSmith, Braintrust.','Testing','@simonw'],
+  ['fc13','Quantization?','FP32→INT4 = 87% savings. Minimal loss with GPTQ/GGUF. Enables 70B on consumer hardware.','Technique','GPTQ'],
+  ['fc14','Context Window?','Max tokens visible. GPT-4: 128K. Claude: 200K. Gemini: 1M. More = expensive + slower. Middle often ignored.','Concept','Anthropic'],
+  ['fc15','Constitutional AI?','Model evaluates/revises own outputs via principles. No massive human labeling. More transparent than preferences.','Safety','Anthropic'],
+  ['fc16','Avoid Hallucinations?','1) RAG for facts 2) "Say if unsure" 3) Lower temp 4) Multi-model validation 5) Only answer from sources.','Best Practice','AI Safety'],
+  ['fc17','MoE?','Only subset of params active per token. Mixtral: 47B total, 13B active → 40B performance at 13B cost.','Architecture','Mistral AI'],
+  ['fc18','Multi-turn Context Growth?','APIs stateless – each call needs full history. Solution: compress old messages. Keep last 10-15 turns.','Architecture','LangChain'],
+  ['fc19','Grounding?','Supply LLM with verified/current data via RAG, web search, database. Prevents outdated knowledge.','Concept','Google AI'],
+  ['fc20','LLM vs Agent?','LLM: request→response. Agent: LLM+feedback loop+tools. Plans, searches, runs code, corrects.','Concept','r/ML'],
+  ['fc21','Flash Attention?','Memory-efficient self-attention. Same results, 10x faster, 20x less memory. Standard in modern models.','Technique','ArXiv'],
+  ['fc22','Top-P Sampling?','Only tokens with cumulative prob ≤ P. Top-P 0.9 = top tokens totaling 90%. Combines with temperature.','Concept','OpenAI'],
+  ['fc23','AI Agent Loop?','1) Goal 2) Plan 3) Execute tool 4) Observe 5) Next step 6) Repeat. Basis: ReAct (Reason+Act).','Architecture','ArXiv'],
+  ['fc24','Prompt Compression?','Auto-shorten prompts without meaning loss. Up to 20x compression. Tools: LLMLingua, RECOMP. Saves 80%+ costs.','Technique','Microsoft'],
+  ['fc25','Vector Store?','DB for embeddings. Approximate nearest neighbor search. Options: Pinecone, Weaviate, Qdrant, pgvector. Core of RAG.','Technique','Pinecone'],
+  ['fc26','Scaling Laws?','Performance scales predictably with size/data/compute. Chinchilla: 20 tokens per param optimal.','Research','DeepMind'],
+  ['fc27','Speculative Decoding?','Small draft→large verify in one pass. On match: 2-3x speedup, no quality loss. Used in GPT-4o, Claude.','Technique','Google'],
+  ['fc28','KV-Cache?','Stores computed key/value pairs. Without: recompute all. With: only new token. Essential for multi-turn.','Technique','Anthropic'],
+  ['fc29','BPE Tokenization?','Frequent sequences→single tokens. German needs ~30% more tokens than English → higher API costs.','Technique','HuggingFace'],
+  ['fc30','LangChain?','Framework for LLM apps: connects models, tools, DBs, prompts. Chains, agents, memory. Criticized for overengineering.','Tool','LangChain'],
+  ['fc31','Emergent Abilities?','Abilities emerging "suddenly" at certain sizes: reasoning, code, translation. Debate: real or measurement error?','Concept','DeepMind'],
+  ['fc32','Continuous Batching?','Dynamic insertion into running batches vs waiting. Increases GPU use from ~30% to >80%. Standard in production.','Technique','vLLM'],
+  ['fc33','System-2 Model?','Models that "think slow". More compute per answer. o1/o3: internal chain-of-thought. Better at complex tasks.','Concept','OpenAI'],
+  ['fc34','LoRA?','Efficient fine-tuning: add small adapter matrices. Only 0.1-1% params trainable. Consumer GPU in hours vs weeks.','Technique','ArXiv'],
+  ['fc35','Guardrail?','Protection layer: filters harmful/false/off-topic. Implementation: classifier, rules, or LLM judge. Tools: Guardrails AI, NeMo.','Safety','NVIDIA'],
+  ['fc36','Model Distillation?','Small "student" learns from large "teacher". Not just answers, but probability distributions. ~80% performance. GPT-4o-mini is distilled.','Technique','Research'],
+  ['fc37','Perplexity Metric?','How "surprised" model is by test data. Low = learned well. Doesn\'t correlate with human quality. Good for LM, bad for chat.','Evaluation','HuggingFace'],
+  ['fc38','Chain-of-Density?','Iterative summarizing: long→denser without loss. Better than "summarize in X words". Ideal for executive summaries.','Technique','MIT'],
+  ['fc39','PEFT?','Parameter-Efficient Fine-Tuning. Methods: LoRA, Prefix Tuning, Prompt Tuning. Fine-tune without massive hardware.','Technique','HuggingFace'],
+  ['fc40','RAG Retriever?','Finds relevant docs. Types: Dense (embedding), Sparse (BM25), Hybrid (both). Reranker sorts top-K. Retriever quality determines RAG quality.','Technique','Pinecone'],
+];
+
+const flashcardsData = FC_DATA.map(d => mkFC(...d));
+
+// ══════════════════════════════════════════════
+// FETCH ALL RSS FEEDS
+// ══════════════════════════════════════════════
+async function fetchAllFeeds() {
+  const btn = document.getElementById('refreshBtn');
+  btn.disabled = true;
+  btn.classList.add('spinning');
+  document.getElementById('feed-content').innerHTML = getSkeletons(3);
+
+  const results = (await Promise.allSettled(RSS_SOURCES.map(fetchRSS)))
+    .filter(r => r.status === 'fulfilled')
+    .flatMap(r => r.value);
+
+  if (results.length === 0) {
+    state.liveArticles     = fallbackArticles;
+    state.deepDiveArticles = fallbackDeepDive;
+  } else {
+    state.liveArticles     = results.filter(a => a.type !== 'deep').sort(() => Math.random() - 0.5);
+    state.deepDiveArticles = [...results.filter(a => a.type === 'deep'), ...fallbackDeepDive];
+  }
+
+  state.flashcards = flashcardsData;
+  updateBadges();
+  renderCurrentView();
+  document.getElementById('lastUpdated').textContent =
+    'Updated: ' + new Date().toLocaleTimeString('en-US', {hour:'2-digit', minute:'2-digit'});
+  btn.disabled = false;
+  btn.classList.remove('spinning');
+}
+
+function getSkeletons(n) {
+  const lines = [['14px','30%'],['22px','85%'],['22px','60%'],['14px','100%'],['14px','90%'],['14px','75%']];
+  const inner = lines.map(([h,w]) => `<div class="skeleton-line" style="height:${h};width:${w}"></div>`).join('');
+  return `<div class="skeleton">${inner}</div>`.repeat(n);
+}
+
+// ══════════════════════════════════════════════
+// SECURITY: HTML Sanitizer (XSS prevention)
+// ══════════════════════════════════════════════
+const ALLOWED_TAGS = new Set(['strong','em','b','i','ul','ol','li','h3','h4','code','br','p']);
+const ALLOWED_ATTRS = new Set(['class']);
+const sanitizeCache = new Map();
+
+function sanitizeHTML(html) {
+  // Return cached result if available
+  if (sanitizeCache.has(html)) return sanitizeCache.get(html);
+  
+  const tmp = document.createElement('div');
+  tmp.innerHTML = html;
+  (function clean(node) {
+    [...node.childNodes].forEach(child => {
+      if (child.nodeType === 3) return; // text node OK
+      if (child.nodeType === 1) {
+        const tag = child.tagName.toLowerCase();
+        if (!ALLOWED_TAGS.has(tag)) {
+          child.replaceWith(document.createTextNode(child.textContent));
+          return;
+        }
+        // Strip disallowed attributes
+        [...child.attributes].forEach(attr => {
+          if (!ALLOWED_ATTRS.has(attr.name)) child.removeAttribute(attr.name);
+        });
+        clean(child);
+      } else {
+        child.remove();
+      }
+    });
+  })(tmp);
+  
+  const result = tmp.innerHTML;
+  
+  // Keep cache limited to prevent memory growth
+  if (sanitizeCache.size > 100) {
+    const firstKey = sanitizeCache.keys().next().value;
+    sanitizeCache.delete(firstKey);
+  }
+  
+  sanitizeCache.set(html, result);
+  return result;
+}
+
+function sanitizeURL(url) {
+  try {
+    const u = new URL(url);
+    if (u.protocol !== 'https:' && u.protocol !== 'http:') return '#';
+    return u.href;
+  } catch { return '#'; }
+}
+
+// Reusable div for reading time calc (avoids memory leak)
+const _rtDiv = document.createElement('div');
+function calcReadingTime(text) {
+  _rtDiv.innerHTML = text;
+  const words = (_rtDiv.textContent || '').trim().split(/\s+/).length;
+  return Math.max(1, Math.round(words / 200));
+}
+
+// Badge/text lookup maps (avoids repeated ternary chains)
+const BADGE_CLASS = { news:'badge-news', tip:'badge-tip', deep:'badge-deep' };
+const BADGE_TEXT  = { news:'📰 News',    tip:'💡 Tip',   deep:'🔬 Deep Dive' };
+
+function renderCard(item) {
+  const isBookmarked = state.bookmarked.includes(item.id);
+  const isExpanded   = state.expandedCards.has(item.id);
+  const safeContent  = sanitizeHTML(item.content || '');
+  const safeUrl      = sanitizeURL(item.sourceUrl || '#');
+  const safeTitle    = (item.title || '').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const safeSource   = (item.source || '').replace(/</g,'&lt;');
+  const readTime     = calcReadingTime(safeContent);
+  const isLong       = safeContent.length > 300;
+  const liveBadge    = item.isLive ? '<span style="color:var(--secondary);font-size:11px">● Live</span>' : '';
+
+  return `
+    <div class="card">
+      <div class="card-header">
+        <div class="card-meta">
+          <span class="category-badge ${BADGE_CLASS[item.type]||'badge-news'}">${BADGE_TEXT[item.type]||'📰 News'}</span>
+          <span class="source-badge">${item.sourceIcon||''} ${safeSource}</span>
+          ${liveBadge}
+          <span class="reading-time">⏱ ${readTime} min</span>
+          <span class="timestamp">${item.timestamp} ago</span>
+        </div>
+        <button class="bookmark-btn" onclick="toggleBookmark('${item.id}')" title="${isBookmarked?'Saved':'Save'}">
+          ${isBookmarked ? '⭐' : '☆'}
+        </button>
+      </div>
+      <h2 class="card-title">${safeTitle}</h2>
+      <div class="card-preview ${isLong && !isExpanded ? 'collapsed' : ''}">
+        <div class="card-content">${safeContent}</div>
+      </div>
+      ${isLong ? `<button class="read-more-btn" onclick="toggleExpand('${item.id}')">
+        ${isExpanded ? '▲ Show less' : '▼ Read more'}
+      </button>` : ''}
+      <div class="card-footer">
+        <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="source-link">
+          Full article → ${safeSource}
+        </a>
+      </div>
+    </div>
+  `;
+}
+
+function renderFlashcard(fc) {
+  const isFlipped = state.flippedCards.has(fc.id);
+  return `
+    <div class="flashcard ${isFlipped ? 'flipped' : ''}" onclick="flipCard('${fc.id}')">
+      <div class="flashcard-inner">
+        <div class="flashcard-front">
+          <span class="fc-type">${fc.type}</span>
+          <p class="fc-question">${fc.question}</p>
+          <span class="fc-hint">Tap to flip</span>
+          <span class="fc-source">${fc.source}</span>
+        </div>
+        <div class="flashcard-back">
+          <p class="fc-answer">${fc.answer}</p>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// ══════════════════════════════════════════════
+// VIEW RENDERERS
+// ══════════════════════════════════════════════
+function getFilteredContent(pool) {
+  let items = [...pool];
+  if (state.searchQuery) {
+    const q = state.searchQuery.toLowerCase();
+    items = items.filter(i =>
+      i.title.toLowerCase().includes(q) ||
+      i.content.toLowerCase().includes(q) ||
+      i.source?.toLowerCase().includes(q)
+    );
+  }
+  if (state.activeFilter !== 'all') {
+    items = items.filter(i => i.type === state.activeFilter);
+  }
+  return items;
+}
+
+function renderFeed() {
+  try {
+    // Use getAllArticles() instead of duplicating deduplication logic
+    const feedPool = getAllArticles();
+    const items = getFilteredContent(feedPool);
+    document.getElementById('feed-content').innerHTML = items.length > 0
+      ? items.map(renderCard).join('')
+      : '<div class="empty-state"><div class="empty-icon">🔍</div><p>No articles found.</p></div>';
+  } catch(e) {
+    console.error('Render error:', {name: e?.name, message: e?.message});
+    document.getElementById('feed-content').innerHTML = `
+      <div class="empty-state">
+        <div class="empty-icon">⚠️</div>
+        <p>Something went wrong.</p>
+        <p style="margin-top:8px;font-size:14px;color:var(--text-secondary)">Please refresh the page.</p>
+      </div>`;
+  }
+}
+
+function renderFlashcards() {
+  try {
+    let cards = state.flashcards.length > 0 ? state.flashcards : flashcardsData;
+    
+    // Apply search filter
+    if (state.searchQuery) {
+      const q = state.searchQuery.toLowerCase();
+      cards = cards.filter(c =>
+        c.question.toLowerCase().includes(q) ||
+        c.answer.toLowerCase().includes(q) ||
+        c.type?.toLowerCase().includes(q) ||
+        c.source?.toLowerCase().includes(q)
+      );
+    }
+    
+    const learned = state.learnedCards.size;
+    document.getElementById('fc-progress').textContent = `${learned} / ${cards.length} seen`;
+    document.getElementById('flashcards-content').innerHTML = cards.length > 0
+      ? cards.map(renderFlashcard).join('')
+      : '<div class="empty-state"><div class="empty-icon">🔍</div><p>No flashcards found.</p></div>';
+  } catch(e) {
+    console.error('Flashcard render error:', {name: e?.name, message: e?.message});
+    document.getElementById('flashcards-content').innerHTML = `
+      <div class="empty-state">
+        <div class="empty-icon">⚠️</div>
+        <p>Something went wrong.</p>
+        <p style="margin-top:8px;font-size:14px;color:var(--text-secondary)">Please refresh the page.</p>
+      </div>`;
+  }
+}
+
+function getAllArticles() {
+  // Single source of truth for all articles across the app
+  // Use Map for O(n) deduplication instead of O(n²) findIndex
+  const articlesMap = new Map();
+  [
+    ...state.liveArticles,
+    ...state.deepDiveArticles,
+    ...(state.liveArticles.length ? [] : fallbackArticles),
+    ...(state.deepDiveArticles.length ? [] : fallbackDeepDive),
+  ].forEach(a => articlesMap.set(a.id, a));
+  return Array.from(articlesMap.values());
+}
+
+function renderSaved() {
+  try {
+    let saved = getAllArticles().filter(i => state.bookmarked.includes(i.id));
+    
+    // Apply search filter
+    if (state.searchQuery) {
+      saved = getFilteredContent(saved);
+    }
+    
+    document.getElementById('saved-content').innerHTML = saved.length > 0
+      ? saved.map(renderCard).join('')
+      : `<div class="empty-state">
+          <div class="empty-icon">⭐</div>
+          <p>No saved articles${state.searchQuery ? ' matching your search.' : '.'}</p>
+          <p style="margin-top:8px;font-size:14px;color:var(--text-secondary)">Tap ☆ to save articles.</p>
+         </div>`;
+  } catch(e) {
+    console.error('Saved render error:', {name: e?.name, message: e?.message});
+    document.getElementById('saved-content').innerHTML = `
+      <div class="empty-state">
+        <div class="empty-icon">⚠️</div>
+        <p>Something went wrong.</p>
+        <p style="margin-top:8px;font-size:14px;color:var(--text-secondary)">Please refresh the page.</p>
+      </div>`;
+  }
+}
+
+function renderCurrentView() {
+  switch(state.currentView) {
+    case 'feed':       renderFeed();       break;
+    case 'flashcards': renderFlashcards(); break;
+    case 'saved':      renderSaved();      break;
+  }
+}
+
+// ══════════════════════════════════════════════
+// INTERACTIONS
+// ══════════════════════════════════════════════
+function toggleExpand(id) {
+  if (state.expandedCards.has(id)) {
+    state.expandedCards.delete(id);
+  } else {
+    state.expandedCards.add(id);
+  }
+  renderCurrentView();
+}
+
+function toggleBookmark(id) {
+  if (state.bookmarked.includes(id)) {
+    state.bookmarked = state.bookmarked.filter(b => b !== id);
+  } else {
+    state.bookmarked.push(id);
+  }
+  saveState();
+  updateBadges();
+  renderCurrentView();
+}
+
+function flipCard(id) {
+  if (state.flippedCards.has(id)) {
+    state.flippedCards.delete(id);
+  } else {
+    state.flippedCards.add(id);
+    state.learnedCards.add(id); // only grows, never shrinks
+  }
+  renderFlashcards();
+}
+
+function shuffleFlashcards() {
+  state.flashcards = [...(state.flashcards.length ? state.flashcards : flashcardsData)].sort(() => Math.random() - 0.5);
+  state.flippedCards.clear();
+  renderFlashcards();
+}
+
+function resetFlashcards() {
+  state.flippedCards.clear();
+  state.learnedCards.clear();
+  renderFlashcards();
+}
+
+function updateBadges() {
+  const feedCount = (state.liveArticles.length || fallbackArticles.length);
+  document.getElementById('feed-badge').textContent = feedCount;
+
+  const savedCount = state.bookmarked.length;
+  const savedBadge = document.getElementById('saved-badge');
+  savedBadge.textContent = savedCount;
+  savedBadge.style.display = savedCount > 0 ? 'inline' : 'none';
+}
+
+function updateFilters() {
+  if (state.currentView === 'flashcards' || state.currentView === 'saved') {
+    document.getElementById('filters').innerHTML = '';
+    return;
+  }
+  const filterDefs = [
+    { key: 'all',  label: '🌐 All' },
+    { key: 'news', label: '📰 News' },
+    { key: 'tip',  label: '💡 Tips' },
+    { key: 'deep', label: '🔬 Deep Dive' },
+  ];
+  const html = filterDefs.map(f =>
+    `<div class="filter-chip ${state.activeFilter === f.key ? 'active' : ''}" 
+          onclick="setFilter('${f.key}')" 
+          onkeydown="if(event.key==='Enter'||event.key===' ')setFilter('${f.key}')"
+          tabindex="0" 
+          role="button" 
+          aria-label="Filter by ${f.label}">${f.label}</div>`
+  ).join('');
+  document.getElementById('filters').innerHTML = html;
+}
+
+function setFilter(filter) {
+  state.activeFilter = filter;
+  updateFilters();
+  renderCurrentView();
+}
+
+function switchView(view) {
+  state.currentView = view;
+  state.activeFilter = 'all';
+
+  document.querySelectorAll('.nav-item').forEach(item =>
+    item.classList.toggle('active', item.dataset.view === view)
+  );
+
+  document.querySelectorAll('.view').forEach(v =>
+    v.classList.toggle('active', v.id === `${view}-view`)
+  );
+
+  updateFilters();
+  renderCurrentView();
+}
+
+function refreshAll() {
+  fetchAllFeeds();
+}
+
+// ══════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════
+document.querySelectorAll('.nav-item').forEach(item =>
+  item.addEventListener('click', () => switchView(item.dataset.view))
+);
+
+document.getElementById('searchInput').addEventListener('input', e => {
+  state.searchQuery = e.target.value;
+  renderCurrentView();
+});
+
+// Make global
+Object.assign(window, {
+  toggleBookmark, toggleExpand, setFilter,
+  flipCard, shuffleFlashcards, resetFlashcards, refreshAll
+});
+
+// Boot
+loadState();
+updateFilters();
+state.flashcards = [...flashcardsData];
+
+// Show fallback immediately while loading
+state.liveArticles     = [...fallbackArticles];
+state.deepDiveArticles = [...fallbackDeepDive];
+
+// Re-inject previously saved AI-generated content
+loadPersistedAiContent();
+
+renderCurrentView();
+updateBadges();
+
+// Fetch live RSS feeds
+fetchAllFeeds();
+
+// Auto-refresh RSS every 30 minutes (only when page visible)
+let isFetching = false;
+setInterval(async () => {
+  if (document.visibilityState === 'visible' && !isFetching) {
+    isFetching = true;
+    try {
+      await fetchAllFeeds();
+    } finally {
+      isFetching = false;
+    }
+  }
+}, 30 * 60 * 1000); // 30 minutes
+
+// Generate today's AI content (controlled by AI_GENERATION_ENABLED flag)
+generateDailyContent();
+</script>
+</body>
+</html>
